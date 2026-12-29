@@ -1,0 +1,1341 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Gift Frame Hub — Photo Frames & Admin Dashboard</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter & Noto Sans Sinhala -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Sinhala:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <!-- Chart.js for Monthly Profit & Revenue Chart -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'Noto Sans Sinhala', 'system-ui', 'sans-serif'],
+          },
+          colors: {
+            brand: {
+              50: '#fdf8f6',
+              100: '#f2e8e5',
+              500: '#b45309',
+              600: '#92400e',
+              700: '#78350f',
+              900: '#451a03',
+            },
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    body {
+      font-family: 'Inter', 'Noto Sans Sinhala', system-ui, sans-serif;
+      background-color: #faf7f5;
+      color: #1c1917;
+    }
+    .glass-nav {
+      backdrop-filter: blur(12px);
+      background-color: rgba(255, 255, 255, 0.88);
+    }
+    .custom-scrollbar::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    .custom-scrollbar::-webkit-scrollbar-thumb {
+      background: #d6d3d1;
+      border-radius: 9999px;
+    }
+    .frame-preview-card {
+      background: linear-gradient(145deg, #f5f0eb 0%, #e7dfd8 100%);
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col selection:bg-amber-200 selection:text-amber-950">
+
+  <!-- Top Navigation -->
+  <header class="sticky top-0 z-40 glass-nav border-b border-stone-200/80">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-3">
+      <!-- Brand Logo -->
+      <div class="flex items-center gap-3 min-w-0">
+        <div class="w-10 h-10 rounded-xl bg-amber-700 text-amber-50 flex items-center justify-center shadow-sm shrink-0">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <rect x="3" y="3" width="18" height="18" rx="2.5" />
+            <circle cx="8.5" cy="8.5" r="1.5" />
+            <path d="M21 15l-5-5L5 21" />
+          </svg>
+        </div>
+        <div class="truncate">
+          <h1 class="font-bold text-base sm:text-lg tracking-tight text-stone-900 leading-tight">
+            Gift Frame Hub
+          </h1>
+          <p class="text-[11px] text-stone-500 truncate" data-i18n="tagline">
+            Custom Photo Frames • Sri Lanka
+          </p>
+        </div>
+      </div>
+
+      <!-- Mode Switcher & Controls -->
+      <div class="flex items-center gap-2 sm:gap-3">
+        <!-- Language Toggle -->
+        <button id="langToggleBtn" type="button"
+          class="px-3 py-1.5 rounded-lg text-xs font-semibold border border-stone-300 bg-white hover:bg-stone-50 text-stone-700 transition">
+          සිංහල / EN
+        </button>
+
+        <!-- View Switcher -->
+        <div class="flex bg-stone-100 p-1 rounded-xl border border-stone-200/70">
+          <button id="navStoreBtn" type="button"
+            class="px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold bg-amber-700 text-white shadow-sm transition">
+            <span data-i18n="storefront">Storefront</span>
+          </button>
+          <button id="navAdminBtn" type="button"
+            class="px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold text-stone-600 hover:text-stone-900 transition flex items-center gap-1.5">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+            </svg>
+            <span data-i18n="admin">Admin</span>
+          </button>
+        </div>
+
+        <!-- Cart Button (Storefront) -->
+        <button id="openCartBtn" type="button"
+          class="relative p-2.5 rounded-xl bg-stone-900 hover:bg-stone-800 text-white transition shadow-sm">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z" />
+          </svg>
+          <span id="cartBadge"
+            class="hidden absolute -top-1.5 -right-1.5 min-w-[20px] h-5 px-1 rounded-full bg-amber-500 text-stone-950 text-[11px] font-bold flex items-center justify-center">
+            0
+          </span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Toast / Status Banner -->
+  <div id="toastContainer" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 max-w-sm w-full px-4 sm:px-0 pointer-events-none"></div>
+
+  <!-- Main Content -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+
+    <!-- ==================== STOREFRONT VIEW ==================== -->
+    <section id="storefrontView" class="space-y-7">
+      <!-- Hero Banner -->
+      <div class="rounded-3xl bg-gradient-to-br from-stone-900 via-amber-950 to-stone-900 text-white p-6 sm:p-10 shadow-lg relative overflow-hidden">
+        <div class="relative z-10 max-w-2xl space-y-3">
+          <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-500/20 border border-amber-400/30 text-amber-200 text-xs font-medium">
+            ✨ <span data-i18n="heroBadge">Fair Pricing • Islandwide Courier & Pickup</span>
+          </span>
+          <h2 class="text-2xl sm:text-4xl font-extrabold tracking-tight leading-tight" data-i18n="heroTitle">
+            Turn Your Favorite Memories into Timeless Frames
+          </h2>
+          <p class="text-stone-300 text-sm sm:text-base leading-relaxed" data-i18n="heroSubtitle">
+            Cristel Laminate, Glass, and Flymount frames crafted with care. Upload your photo directly with your order and enjoy automatic bundle & seasonal discounts.
+          </p>
+          <div class="pt-2 flex flex-wrap gap-3">
+            <a href="#catalogGrid" class="px-5 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-stone-950 font-semibold text-sm transition shadow">
+              <span data-i18n="browseFrames">Browse Frames</span>
+            </a>
+            <button id="heroCartBtn" type="button" class="px-5 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 text-white font-semibold text-sm border border-white/15 transition">
+              <span data-i18n="viewOrderBag">View Order Bag</span>
+            </button>
+          </div>
+        </div>
+        <div class="hidden lg:block absolute -right-10 -bottom-10 w-72 h-72 rounded-full bg-amber-500/15 blur-3xl"></div>
+      </div>
+
+      <!-- Active Offers Strip -->
+      <div class="space-y-3">
+        <div class="flex items-center justify-between">
+          <h3 class="text-sm sm:text-base font-bold text-stone-800 flex items-center gap-2">
+            <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+            <span data-i18n="activeOffers">Active Offers & Combos</span>
+          </h3>
+          <span class="text-xs text-stone-500" data-i18n="autoApplied">Auto-applied in cart</span>
+        </div>
+        <div id="offersCardsContainer" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5"></div>
+      </div>
+
+      <!-- Filter & Search Bar -->
+      <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 bg-white p-4 rounded-2xl border border-stone-200/80 shadow-sm">
+        <div class="flex flex-wrap gap-2" id="categoryFilters">
+          <button data-cat="All" class="cat-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-stone-900 text-white transition">All</button>
+          <button data-cat="Cristel Laminate" class="cat-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-stone-100 text-stone-700 hover:bg-stone-200 transition">Cristel Laminate</button>
+          <button data-cat="Glass" class="cat-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-stone-100 text-stone-700 hover:bg-stone-200 transition">Glass</button>
+          <button data-cat="Flymount" class="cat-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-stone-100 text-stone-700 hover:bg-stone-200 transition">Flymount</button>
+        </div>
+
+        <div class="relative w-full md:w-72">
+          <input id="searchInput" type="text" placeholder="Search size (e.g. 8x10, 12x18)..."
+            class="w-full pl-10 pr-4 py-2 rounded-xl border border-stone-300 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500/40 focus:border-amber-600" />
+          <svg class="w-4 h-4 text-stone-400 absolute left-3.5 top-3" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <circle cx="11" cy="11" r="8" /><path d="M21 21l-4.35-4.35" />
+          </svg>
+        </div>
+      </div>
+
+      <!-- Product Catalog Grid -->
+      <div id="catalogGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5"></div>
+    </section>
+
+    <!-- ==================== ADMIN DASHBOARD VIEW ==================== -->
+    <section id="adminView" class="hidden space-y-6">
+      <!-- PIN Gate -->
+      <div id="adminPinGate" class="max-w-md mx-auto bg-white rounded-3xl border border-stone-200 p-8 shadow-sm text-center space-y-5">
+        <div class="w-14 h-14 mx-auto rounded-2xl bg-amber-100 text-amber-800 flex items-center justify-center">
+          <svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+          </svg>
+        </div>
+        <div>
+          <h2 class="text-xl font-bold text-stone-900" data-i18n="adminLoginTitle">Admin Dashboard Access</h2>
+          <p class="text-sm text-stone-500 mt-1" data-i18n="adminLoginDesc">Enter PIN to manage prices, offers, orders & monthly profit. (Default: 1234)</p>
+        </div>
+        <form id="pinForm" class="space-y-3">
+          <input id="pinInput" type="password" inputmode="numeric" maxlength="6" placeholder="PIN (1234)"
+            class="w-full text-center tracking-[0.4em] text-lg font-bold px-4 py-3 rounded-xl border border-stone-300 focus:outline-none focus:ring-2 focus:ring-amber-500" />
+          <p id="pinError" class="text-xs text-red-600 hidden">Incorrect PIN. Try 1234.</p>
+          <button type="submit" class="w-full py-3 rounded-xl bg-stone-900 hover:bg-stone-800 text-white font-semibold text-sm transition">
+            Unlock Dashboard
+          </button>
+        </form>
+      </div>
+
+      <!-- Admin Content (Unlocked) -->
+      <div id="adminPanel" class="hidden space-y-6">
+        <!-- Admin Header Bar -->
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white p-5 rounded-2xl border border-stone-200 shadow-sm">
+          <div>
+            <h2 class="text-xl font-bold text-stone-900" data-i18n="adminTitle">Admin Control Center</h2>
+            <p class="text-xs text-stone-500">Live profit analytics, pricing, offers, monthly overhead & order fulfillment</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <select id="monthFilterSelect" class="px-3 py-2 rounded-xl border border-stone-300 text-xs sm:text-sm font-medium bg-stone-50">
+              <option value="ALL">All Months</option>
+            </select>
+            <button id="exportJsonBtn" type="button" class="px-3.5 py-2 rounded-xl border border-stone-300 hover:bg-stone-50 text-xs sm:text-sm font-semibold text-stone-700">
+              Export JSON
+            </button>
+            <button id="resetDemoBtn" type="button" class="px-3.5 py-2 rounded-xl border border-red-200 hover:bg-red-50 text-xs sm:text-sm font-semibold text-red-600">
+              Reset Data
+            </button>
+            <button id="lockAdminBtn" type="button" class="px-3.5 py-2 rounded-xl bg-stone-900 text-white text-xs sm:text-sm font-semibold">
+              Lock
+            </button>
+          </div>
+        </div>
+
+        <!-- KPI Cards -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          <div class="bg-white p-5 rounded-2xl border border-stone-200 shadow-sm">
+            <p class="text-xs font-semibold uppercase tracking-wider text-stone-500">Total Revenue</p>
+            <p id="kpiRevenue" class="text-2xl font-extrabold text-stone-900 mt-1">Rs. 0</p>
+            <p class="text-[11px] text-stone-400 mt-1">Includes discounts & delivery</p>
+          </div>
+          <div class="bg-white p-5 rounded-2xl border border-stone-200 shadow-sm">
+            <p class="text-xs font-semibold uppercase tracking-wider text-stone-500">Total Cost + Expenses</p>
+            <p id="kpiCost" class="text-2xl font-extrabold text-amber-700 mt-1">Rs. 0</p>
+            <p class="text-[11px] text-stone-400 mt-1">Frame cost + courier + overhead</p>
+          </div>
+          <div class="bg-white p-5 rounded-2xl border border-stone-200 shadow-sm">
+            <p class="text-xs font-semibold uppercase tracking-wider text-stone-500">Net Profit</p>
+            <p id="kpiProfit" class="text-2xl font-extrabold text-emerald-700 mt-1">Rs. 0</p>
+            <p id="kpiMargin" class="text-[11px] text-emerald-600 mt-1">Margin: 0%</p>
+          </div>
+          <div class="bg-white p-5 rounded-2xl border border-stone-200 shadow-sm">
+            <p class="text-xs font-semibold uppercase tracking-wider text-stone-500">Total Orders</p>
+            <p id="kpiOrders" class="text-2xl font-extrabold text-stone-900 mt-1">0</p>
+            <p class="text-[11px] text-stone-400 mt-1">Stored in localStorage</p>
+          </div>
+        </div>
+
+        <!-- Chart + Monthly Overhead -->
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+          <div class="lg:col-span-2 bg-white p-5 rounded-2xl border border-stone-200 shadow-sm">
+            <div class="flex items-center justify-between mb-4">
+              <h3 class="font-bold text-stone-900 text-sm sm:text-base">Monthly Revenue vs. Net Profit (LKR)</h3>
+            </div>
+            <div class="h-64">
+              <canvas id="profitChartCanvas"></canvas>
+            </div>
+          </div>
+
+          <!-- Extra Monthly Expenses -->
+          <div class="bg-white p-5 rounded-2xl border border-stone-200 shadow-sm flex flex-col justify-between space-y-4">
+            <div class="space-y-3">
+              <h3 class="font-bold text-stone-900 text-sm sm:text-base">Monthly Extra Expenses</h3>
+              <p class="text-xs text-stone-500">Add rent, tape, bubble wrap, ink, or packaging to calculate true monthly net profit.</p>
+              <form id="expenseForm" class="space-y-2.5">
+                <input id="expMonth" type="month" required
+                  class="w-full px-3 py-2 rounded-xl border border-stone-300 text-sm" />
+                <input id="expLabel" type="text" required placeholder="e.g. Bubble wrap & tape"
+                  class="w-full px-3 py-2 rounded-xl border border-stone-300 text-sm" />
+                <input id="expAmount" type="number" min="1" required placeholder="Amount (Rs.)"
+                  class="w-full px-3 py-2 rounded-xl border border-stone-300 text-sm" />
+                <button type="submit" class="w-full py-2 rounded-xl bg-amber-700 hover:bg-amber-800 text-white text-sm font-semibold transition">
+                  Add Expense
+                </button>
+              </form>
+            </div>
+            <div id="expensesList" class="max-h-36 overflow-y-auto custom-scrollbar divide-y divide-stone-100 text-xs"></div>
+          </div>
+        </div>
+
+        <!-- Admin Tabs -->
+        <div class="flex gap-2 border-b border-stone-200 pb-2 overflow-x-auto">
+          <button data-admin-tab="orders" class="admin-tab px-4 py-2 rounded-xl text-sm font-semibold bg-stone-900 text-white">Orders Manager</button>
+          <button data-admin-tab="pricing" class="admin-tab px-4 py-2 rounded-xl text-sm font-semibold bg-stone-100 text-stone-700 hover:bg-stone-200">Price & Cost Editor</button>
+          <button data-admin-tab="offers" class="admin-tab px-4 py-2 rounded-xl text-sm font-semibold bg-stone-100 text-stone-700 hover:bg-stone-200">Offers Manager</button>
+        </div>
+
+        <!-- Tab 1: Orders Manager -->
+        <div id="tabOrders" class="bg-white rounded-2xl border border-stone-200 shadow-sm overflow-hidden">
+          <div class="overflow-x-auto">
+            <table class="w-full text-left text-sm">
+              <thead class="bg-stone-50 border-b border-stone-200 text-xs uppercase text-stone-500">
+                <tr>
+                  <th class="py-3 px-4">Order ID</th>
+                  <th class="py-3 px-4">Customer</th>
+                  <th class="py-3 px-4">Items & Photo</th>
+                  <th class="py-3 px-4">Fulfillment</th>
+                  <th class="py-3 px-4">Total / Profit</th>
+                  <th class="py-3 px-4">Status</th>
+                </tr>
+              </thead>
+              <tbody id="ordersTableBody" class="divide-y divide-stone-100"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Tab 2: Price & Cost Editor -->
+        <div id="tabPricing" class="hidden bg-white rounded-2xl border border-stone-200 shadow-sm overflow-hidden">
+          <div class="p-4 border-b border-stone-100 flex flex-wrap items-center justify-between gap-2">
+            <p class="text-xs text-stone-600">Changes update the customer storefront and profit calculations immediately.</p>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left text-sm">
+              <thead class="bg-stone-50 border-b border-stone-200 text-xs uppercase text-stone-500">
+                <tr>
+                  <th class="py-3 px-4">Category</th>
+                  <th class="py-3 px-4">Size</th>
+                  <th class="py-3 px-4">Cost (Rs.)</th>
+                  <th class="py-3 px-4">Selling Price (Rs.)</th>
+                  <th class="py-3 px-4">Delivery (Rs.)</th>
+                  <th class="py-3 px-4">Deliverable</th>
+                  <th class="py-3 px-4">Margin</th>
+                </tr>
+              </thead>
+              <tbody id="pricingTableBody" class="divide-y divide-stone-100"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Tab 3: Offers Manager -->
+        <div id="tabOffers" class="hidden space-y-4">
+          <div class="bg-white p-5 rounded-2xl border border-stone-200 shadow-sm">
+            <h3 class="font-bold text-stone-900 mb-3">Add Custom Offer</h3>
+            <form id="addOfferForm" class="grid grid-cols-1 sm:grid-cols-4 gap-3">
+              <input id="offerTitle" type="text" required placeholder="Offer Name (e.g. Birthday Special)" class="px-3 py-2 rounded-xl border border-stone-300 text-sm" />
+              <input id="offerDesc" type="text" required placeholder="Description" class="px-3 py-2 rounded-xl border border-stone-300 text-sm" />
+              <select id="offerType" class="px-3 py-2 rounded-xl border border-stone-300 text-sm">
+                <option value="flat_discount">Flat Discount (Rs.)</option>
+                <option value="order_percent">Order % Discount</option>
+              </select>
+              <div class="flex gap-2">
+                <input id="offerValue" type="number" min="1" required placeholder="Value" class="w-full px-3 py-2 rounded-xl border border-stone-300 text-sm" />
+                <button type="submit" class="px-4 py-2 rounded-xl bg-amber-700 hover:bg-amber-800 text-white text-sm font-semibold shrink-0">Add</button>
+              </div>
+            </form>
+          </div>
+          <div id="adminOffersList" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ==================== SLIDE-OVER ORDER CART DRAWER ==================== -->
+  <div id="cartDrawerBackdrop" class="fixed inset-0 bg-stone-950/50 z-50 hidden justify-end">
+    <aside id="cartDrawer" class="w-full max-w-lg bg-white h-full flex flex-col shadow-2xl">
+      <div class="p-5 border-b border-stone-200 flex items-center justify-between">
+        <div>
+          <h3 class="font-bold text-lg text-stone-900" data-i18n="orderBagTitle">Your Order Bag</h3>
+          <p class="text-xs text-stone-500">Upload photo, choose delivery/pickup & confirm</p>
+        </div>
+        <button id="closeCartBtn" type="button" class="p-2 rounded-xl hover:bg-stone-100 text-stone-600">✕</button>
+      </div>
+
+      <div class="flex-1 overflow-y-auto custom-scrollbar p-5 space-y-5">
+        <!-- Cart Items -->
+        <div id="cartItemsContainer" class="space-y-3"></div>
+
+        <!-- Fulfillment Toggle -->
+        <div id="fulfillmentBox" class="hidden space-y-3 bg-stone-50 p-4 rounded-2xl border border-stone-200">
+          <label class="block text-xs font-bold uppercase tracking-wider text-stone-600">Fulfillment Method</label>
+          <div class="grid grid-cols-2 gap-2">
+            <button id="modeDeliveryBtn" type="button" class="py-2.5 px-3 rounded-xl text-xs font-bold border-2 border-amber-700 bg-amber-50 text-amber-900">
+              🚚 Courier Delivery
+            </button>
+            <button id="modePickupBtn" type="button" class="py-2.5 px-3 rounded-xl text-xs font-bold border border-stone-300 bg-white text-stone-700">
+              🏪 Self Pickup
+            </button>
+          </div>
+          <div id="deliveryWarning" class="hidden p-3 rounded-xl bg-amber-100 border border-amber-300 text-amber-950 text-xs font-medium"></div>
+        </div>
+
+        <!-- Customer Details Form -->
+        <form id="checkoutForm" class="hidden space-y-3">
+          <h4 class="font-bold text-sm text-stone-900">Customer Details</h4>
+          <input id="custName" type="text" required placeholder="Full Name / නම" class="w-full px-3.5 py-2.5 rounded-xl border border-stone-300 text-sm" />
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <input id="custPhone" type="tel" required placeholder="Phone (07X XXX XXXX)" class="w-full px-3.5 py-2.5 rounded-xl border border-stone-300 text-sm" />
+            <input id="custCity" type="text" required placeholder="City / Town (e.g. Kuruwita, Colombo)" class="w-full px-3.5 py-2.5 rounded-xl border border-stone-300 text-sm" />
+          </div>
+          <textarea id="custAddress" rows="2" placeholder="Delivery Address or Pickup Note" class="w-full px-3.5 py-2.5 rounded-xl border border-stone-300 text-sm"></textarea>
+
+          <!-- Price Summary -->
+          <div id="cartSummaryBox" class="bg-stone-900 text-white p-4 rounded-2xl space-y-2 text-sm"></div>
+
+          <button type="submit" class="w-full py-3.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-stone-950 font-extrabold text-sm transition shadow">
+            Place Frame Order
+          </button>
+        </form>
+      </div>
+    </aside>
+  </div>
+
+  <!-- Photo Preview Modal -->
+  <div id="photoModal" class="fixed inset-0 bg-stone-950/75 z-50 hidden items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-lg w-full overflow-hidden shadow-2xl">
+      <div class="p-4 border-b flex items-center justify-between">
+        <h4 id="photoModalTitle" class="font-bold text-sm text-stone-900">Uploaded Photo</h4>
+        <button id="closePhotoModal" type="button" class="text-stone-500 hover:text-stone-900 font-bold">✕</button>
+      </div>
+      <div class="p-4 bg-stone-100 flex items-center justify-center">
+        <img id="photoModalImg" src="" alt="Preview" class="max-h-96 rounded-xl object-contain" />
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. DEFAULT BRAND DATA, PRICING & OFFERS (From User Images)
+    // =========================================================================
+    const STORAGE_KEY = 'gift_frame_hub_v1';
+    const ADMIN_PIN = '1234';
+
+    const DEFAULT_PRODUCTS = [
+      // Cristel Laminate Frame
+      { id: 'cl-6x4', category: 'Cristel Laminate', size: '6×4', cost: 500, price: 750, delivery: 450, deliverable: true },
+      { id: 'cl-6x8', category: 'Cristel Laminate', size: '6×8', cost: 650, price: 950, delivery: 450, deliverable: true },
+      { id: 'cl-8x10', category: 'Cristel Laminate', size: '8×10', cost: 1000, price: 1400, delivery: 450, deliverable: true },
+      { id: 'cl-8x12', category: 'Cristel Laminate', size: '8×12', cost: 1100, price: 1550, delivery: 450, deliverable: true },
+      { id: 'cl-10x15', category: 'Cristel Laminate', size: '10×15', cost: 1500, price: 2100, delivery: 550, deliverable: true },
+      { id: 'cl-12x18', category: 'Cristel Laminate', size: '12×18', cost: 1900, price: 2650, delivery: 550, deliverable: true },
+
+      // Glass Frame
+      { id: 'gl-6x4', category: 'Glass', size: '6×4', cost: 350, price: 550, delivery: 350, deliverable: true },
+      { id: 'gl-5x7', category: 'Glass', size: '5×7', cost: 450, price: 700, delivery: 350, deliverable: true },
+      { id: 'gl-6x8', category: 'Glass', size: '6×8', cost: 500, price: 750, delivery: 350, deliverable: true },
+      { id: 'gl-8x10', category: 'Glass', size: '8×10', cost: 700, price: 1000, delivery: 450, deliverable: true },
+      { id: 'gl-8x12', category: 'Glass', size: '8×12', cost: 750, price: 1100, delivery: 450, deliverable: true },
+      { id: 'gl-10x12', category: 'Glass', size: '10×12', cost: 850, price: 1250, delivery: 0, deliverable: false },
+      { id: 'gl-10x15', category: 'Glass', size: '10×15', cost: 900, price: 1300, delivery: 0, deliverable: false },
+      { id: 'gl-12x15', category: 'Glass', size: '12×15', cost: 1200, price: 1700, delivery: 0, deliverable: false },
+      { id: 'gl-12x18', category: 'Glass', size: '12×18', cost: 1300, price: 1850, delivery: 0, deliverable: false },
+      { id: 'gl-16x24', category: 'Glass', size: '16×24', cost: 3200, price: 4350, delivery: 0, deliverable: false },
+      { id: 'gl-20x30', category: 'Glass', size: '20×30', cost: 5200, price: 6950, delivery: 0, deliverable: false },
+
+      // Flymount Frame
+      { id: 'fm-8x10', category: 'Flymount', size: '8×10', cost: 950, price: 1350, delivery: 450, deliverable: true },
+      { id: 'fm-8x12', category: 'Flymount', size: '8×12', cost: 1150, price: 1600, delivery: 450, deliverable: true },
+      { id: 'fm-10x15', category: 'Flymount', size: '10×15', cost: 1400, price: 1950, delivery: 450, deliverable: true },
+      { id: 'fm-12x18', category: 'Flymount', size: '12×18', cost: 2200, price: 3000, delivery: 450, deliverable: true },
+    ];
+
+    const DEFAULT_OFFERS = [
+      {
+        id: 'offer-couple',
+        title: 'Couple Gift Bundle',
+        titleSi: 'කපල් ගිෆ්ට් බන්ඩල්',
+        desc: '10% off when ordering 2 frames of 8×10 or 8×12.',
+        type: 'couple_bundle',
+        value: 10,
+        active: true,
+      },
+      {
+        id: 'offer-wrap',
+        title: 'Free Gift Wrap',
+        titleSi: 'නොමිලේ Gift Wrap',
+        desc: 'Free gift wrapping on orders over Rs. 3,000.',
+        type: 'free_wrap',
+        value: 3000,
+        active: true,
+      },
+      {
+        id: 'offer-festal',
+        title: 'New Year / Festal Combo',
+        titleSi: 'අලුත් අවුරුදු කොම්බෝ',
+        desc: 'Rs. 250 off Cristel Laminate 10×15 or 12×18.',
+        type: 'cristel_large',
+        value: 250,
+        active: true,
+      },
+      {
+        id: 'offer-pickup',
+        title: 'Pickup Special',
+        titleSi: 'Pickup විශේෂ වට්ටම',
+        desc: 'Rs. 150 off large Glass Frames (10×12+) when picked up.',
+        type: 'glass_pickup',
+        value: 150,
+        active: true,
+      },
+    ];
+
+    const SEED_ORDERS = [
+      {
+        id: 'GFH-1001',
+        month: '2026-11',
+        customerName: 'Nimal Perera',
+        phone: '0771234567',
+        city: 'Ratnapura',
+        address: 'Main Street, Ratnapura',
+        fulfillment: 'delivery',
+        status: 'Completed',
+        items: [{ productId: 'cl-8x10', category: 'Cristel Laminate', size: '8×10', cost: 1000, price: 1400, delivery: 450, qty: 1, orientation: 'Portrait', note: 'Wedding photo', photoName: 'wedding.jpg', photoData: '' }],
+        subtotal: 1400,
+        discount: 0,
+        deliveryFee: 450,
+        total: 1850,
+        itemCostTotal: 1000,
+        deliveryCostTotal: 450,
+      },
+      {
+        id: 'GFH-1002',
+        month: '2026-12',
+        customerName: 'Kavindi Fernando',
+        phone: '0719876543',
+        city: 'Kuruwita',
+        address: 'Pickup at Hub',
+        fulfillment: 'pickup',
+        status: 'Framing',
+        items: [{ productId: 'gl-12x18', category: 'Glass', size: '12×18', cost: 1300, price: 1850, delivery: 0, qty: 1, orientation: 'Landscape', note: 'Family portrait', photoName: 'family.png', photoData: '' }],
+        subtotal: 1850,
+        discount: 150,
+        deliveryFee: 0,
+        total: 1700,
+        itemCostTotal: 1300,
+        deliveryCostTotal: 0,
+      },
+    ];
+
+    const SEED_EXPENSES = [
+      { id: 'exp-1', month: '2026-11', label: 'Bubble wrap & tape', amount: 1800 },
+      { id: 'exp-2', month: '2026-12', label: 'Packaging & ink refill', amount: 2400 },
+    ];
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          return {
+            products: parsed.products || DEFAULT_PRODUCTS,
+            offers: parsed.offers || DEFAULT_OFFERS,
+            orders: parsed.orders || SEED_ORDERS,
+            expenses: parsed.expenses || SEED_EXPENSES,
+          };
+        }
+      } catch (err) {
+        console.error('Failed to load state:', err);
+      }
+      return {
+        products: structuredClone(DEFAULT_PRODUCTS),
+        offers: structuredClone(DEFAULT_OFFERS),
+        orders: structuredClone(SEED_ORDERS),
+        expenses: structuredClone(SEED_EXPENSES),
+      };
+    }
+
+    let state = loadState();
+    let cart = [];
+    let fulfillmentMode = 'delivery';
+    let selectedCategory = 'All';
+    let searchQuery = '';
+    let isSinhala = false;
+    let adminUnlocked = false;
+    let profitChart = null;
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (err) {
+        showToast('Storage limit reached (photo file may be large).', 'error');
+      }
+    }
+
+    const formatLKR = (n) => 'Rs. ' + Math.round(Number(n || 0)).toLocaleString('en-LK');
+
+    function showToast(msg, type = 'success') {
+      const container = document.getElementById('toastContainer');
+      const el = document.createElement('div');
+      const colors = type === 'error'
+        ? 'bg-red-600 text-white'
+        : 'bg-stone-900 text-white border border-amber-500/40';
+      el.className = `px-4 py-3 rounded-xl text-xs sm:text-sm font-medium shadow-lg pointer-events-auto ${colors}`;
+      el.textContent = msg;
+      container.appendChild(el);
+      setTimeout(() => el.remove(), 3400);
+    }
+
+    // =========================================================================
+    // 2. BILINGUAL LABELS
+    // =========================================================================
+    const I18N = {
+      en: {
+        tagline: 'Custom Photo Frames • Sri Lanka',
+        storefront: 'Storefront',
+        admin: 'Admin',
+        heroBadge: 'Fair Pricing • Islandwide Courier & Pickup',
+        heroTitle: 'Turn Your Favorite Memories into Timeless Frames',
+        heroSubtitle: 'Cristel Laminate, Glass, and Flymount frames crafted with care. Upload your photo directly with your order and enjoy automatic bundle & seasonal discounts.',
+        browseFrames: 'Browse Frames',
+        viewOrderBag: 'View Order Bag',
+        activeOffers: 'Active Offers & Combos',
+        autoApplied: 'Auto-applied in cart',
+        orderBagTitle: 'Your Order Bag',
+        adminLoginTitle: 'Admin Dashboard Access',
+        adminLoginDesc: 'Enter PIN to manage prices, offers, orders & monthly profit. (Default: 1234)',
+        adminTitle: 'Admin Control Center',
+      },
+      si: {
+        tagline: 'කස්ටම් පොටෝ ෆ්‍රේම් • ශ්‍රී ලංකා',
+        storefront: 'ඕඩර් පිටුව',
+        admin: 'ඇඩ්මින්',
+        heroBadge: 'සාධාරණ මිල • කුරියර් සහ Pickup පහසුකම',
+        heroTitle: 'ඔබේ වටිනා මතකයන් ලස්සන ෆ්‍රේම් වලට',
+        heroSubtitle: 'Cristel Laminate, Glass සහ Flymount ෆ්‍රේම්. ඕඩර් කරන විටම ෆොටෝ එක Upload කරන්න, Offer ස්වයංක්‍රීයව ගණනය වේ.',
+        browseFrames: 'ෆ්‍රේම් බලන්න',
+        viewOrderBag: 'ඕඩර් බෑග් එක',
+        activeOffers: 'ක්‍රියාත්මක Offers & Combos',
+        autoApplied: 'Cart එකේදී අඩු වේ',
+        orderBagTitle: 'ඔබේ ඕඩර් බෑග් එක',
+        adminLoginTitle: 'ඇඩ්මින් පාලන පුවරුව',
+        adminLoginDesc: 'මිල ගණන්, Offers, ඕඩර් සහ මාසික ලාභය බැලීමට PIN ඇතුළත් කරන්න. (Default: 1234)',
+        adminTitle: 'ඇඩ්මින් පාලන මධ්‍යස්ථානය',
+      },
+    };
+
+    function applyLanguage() {
+      const dict = isSinhala ? I18N.si : I18N.en;
+      document.querySelectorAll('[data-i18n]').forEach((el) => {
+        const key = el.getAttribute('data-i18n');
+        if (dict[key]) el.textContent = dict[key];
+      });
+    }
+
+    // =========================================================================
+    // 3. STOREFRONT RENDERING
+    // =========================================================================
+    function renderOffersBanner() {
+      const container = document.getElementById('offersCardsContainer');
+      const activeOffers = state.offers.filter((o) => o.active);
+      if (!activeOffers.length) {
+        container.innerHTML = `<div class="col-span-full text-xs text-stone-500 bg-white p-4 rounded-2xl border">No active offers right now.</div>`;
+        return;
+      }
+      container.innerHTML = activeOffers.map((o) => `
+        <div class="bg-white rounded-2xl p-4 border border-amber-200/80 shadow-sm flex flex-col justify-between">
+          <div>
+            <span class="inline-block text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-amber-100 text-amber-900">
+              ${isSinhala && o.titleSi ? o.titleSi : o.title}
+            </span>
+            <p class="text-xs text-stone-600 mt-2 leading-relaxed">${o.desc}</p>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function renderCatalog() {
+      const grid = document.getElementById('catalogGrid');
+      const filtered = state.products.filter((p) => {
+        const matchCat = selectedCategory === 'All' || p.category === selectedCategory;
+        const q = searchQuery.trim().toLowerCase();
+        const matchSearch = !q || p.size.toLowerCase().includes(q) || p.category.toLowerCase().includes(q);
+        return matchCat && matchSearch;
+      });
+
+      if (!filtered.length) {
+        grid.innerHTML = `<div class="col-span-full text-center py-12 text-stone-500">No frames match your filter.</div>`;
+        return;
+      }
+
+      grid.innerHTML = filtered.map((p) => {
+        const marginPct = p.price > 0 ? Math.round(((p.price - p.cost) / p.price) * 100) : 0;
+        return `
+          <article class="bg-white rounded-2xl border border-stone-200/90 overflow-hidden shadow-sm hover:shadow-md transition flex flex-col">
+            <div class="frame-preview-card h-36 p-5 flex items-center justify-center relative">
+              <div class="border-4 border-stone-800 bg-white/90 rounded-md px-5 py-3 shadow-inner text-center">
+                <div class="text-lg font-extrabold text-stone-900">${p.size}"</div>
+                <div class="text-[10px] uppercase tracking-wider text-stone-500 font-semibold">${p.category}</div>
+              </div>
+              <span class="absolute top-3 left-3 text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-white/90 text-stone-700 border border-stone-200">
+                ${p.deliverable ? `🚚 ${formatLKR(p.delivery)}` : '🏪 Pickup Only'}
+              </span>
+            </div>
+
+            <div class="p-5 flex-1 flex flex-col justify-between space-y-4">
+              <div>
+                <div class="flex items-baseline justify-between gap-2">
+                  <h4 class="font-bold text-stone-900 text-base">${p.category} Frame</h4>
+                  <span class="text-xs font-semibold text-stone-500">${p.size} inches</span>
+                </div>
+                <div class="mt-2 flex items-baseline gap-2">
+                  <span class="text-xl font-extrabold text-amber-800">${formatLKR(p.price)}</span>
+                  <span class="text-[11px] text-stone-400">Fair price</span>
+                </div>
+              </div>
+
+              <button type="button" onclick="addToCart('${p.id}')"
+                class="w-full py-2.5 rounded-xl bg-stone-900 hover:bg-amber-700 text-white text-sm font-semibold transition">
+                + Add to Order
+              </button>
+            </div>
+          </article>
+        `;
+      }).join('');
+    }
+
+    // =========================================================================
+    // 4. CART, PHOTO UPLOAD & OFFER CALCULATION
+    // =========================================================================
+    window.addToCart = function(productId) {
+      const prod = state.products.find((p) => p.id === productId);
+      if (!prod) return;
+
+      cart.push({
+        uid: 'item-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6),
+        productId: prod.id,
+        category: prod.category,
+        size: prod.size,
+        qty: 1,
+        orientation: 'Portrait',
+        note: '',
+        photoName: '',
+        photoData: '',
+      });
+
+      updateCartBadge();
+      renderCart();
+      openCart();
+      showToast(`${prod.category} ${prod.size}" added to order bag.`);
+    };
+
+    function updateCartBadge() {
+      const badge = document.getElementById('cartBadge');
+      const totalQty = cart.reduce((sum, i) => sum + i.qty, 0);
+      badge.textContent = totalQty;
+      badge.classList.toggle('hidden', totalQty === 0);
+    }
+
+    function computeCartTotals() {
+      let subtotal = 0;
+      let itemCostTotal = 0;
+      let deliveryFee = 0;
+      let deliveryCostTotal = 0;
+      let hasNonDeliverable = false;
+      let bundle8x10or12Qty = 0;
+      let cristelLargeQty = 0;
+      let glassLargePickupQty = 0;
+
+      const enriched = cart.map((item) => {
+        const prod = state.products.find((p) => p.id === item.productId) || {};
+        const price = Number(prod.price || 0);
+        const cost = Number(prod.cost || 0);
+        const deliv = Number(prod.delivery || 0);
+        const deliverable = Boolean(prod.deliverable);
+
+        subtotal += price * item.qty;
+        itemCostTotal += cost * item.qty;
+
+        if (!deliverable) hasNonDeliverable = true;
+        if (fulfillmentMode === 'delivery' && deliverable) {
+          deliveryFee += deliv * item.qty;
+          deliveryCostTotal += deliv * item.qty;
+        }
+
+        if (item.size === '8×10' || item.size === '8×12') bundle8x10or12Qty += item.qty;
+        if (item.category === 'Cristel Laminate' && (item.size === '10×15' || item.size === '12×18')) {
+          cristelLargeQty += item.qty;
+        }
+        if (item.category === 'Glass' && ['10×12', '10×15', '12×15', '12×18', '16×24', '20×30'].includes(item.size) && fulfillmentMode === 'pickup') {
+          glassLargePickupQty += item.qty;
+        }
+
+        return { ...item, price, cost, deliverable };
+      });
+
+      // Automatic Offers
+      let discount = 0;
+      const appliedOffers = [];
+
+      const coupleOffer = state.offers.find((o) => o.type === 'couple_bundle' && o.active);
+      if (coupleOffer && bundle8x10or12Qty >= 2) {
+        const d = Math.round(subtotal * (Number(coupleOffer.value || 10) / 100));
+        discount += d;
+        appliedOffers.push(`${coupleOffer.title} (-${formatLKR(d)})`);
+      }
+
+      const festalOffer = state.offers.find((o) => o.type === 'cristel_large' && o.active);
+      if (festalOffer && cristelLargeQty > 0) {
+        const d = cristelLargeQty * Number(festalOffer.value || 250);
+        discount += d;
+        appliedOffers.push(`${festalOffer.title} (-${formatLKR(d)})`);
+      }
+
+      const pickupOffer = state.offers.find((o) => o.type === 'glass_pickup' && o.active);
+      if (pickupOffer && glassLargePickupQty > 0) {
+        const d = glassLargePickupQty * Number(pickupOffer.value || 150);
+        discount += d;
+        appliedOffers.push(`${pickupOffer.title} (-${formatLKR(d)})`);
+      }
+
+      const wrapOffer = state.offers.find((o) => o.type === 'free_wrap' && o.active);
+      const freeGiftWrap = wrapOffer && subtotal >= Number(wrapOffer.value || 3000);
+      if (freeGiftWrap) appliedOffers.push(`${wrapOffer.title} (Included)`);
+
+      // Custom admin offers
+      state.offers.filter((o) => o.active && (o.type === 'flat_discount' || o.type === 'order_percent')).forEach((o) => {
+        if (o.type === 'flat_discount') {
+          const d = Number(o.value || 0);
+          discount += d;
+          appliedOffers.push(`${o.title} (-${formatLKR(d)})`);
+        } else if (o.type === 'order_percent') {
+          const d = Math.round(subtotal * (Number(o.value || 0) / 100));
+          discount += d;
+          appliedOffers.push(`${o.title} (-${formatLKR(d)})`);
+        }
+      });
+
+      discount = Math.min(discount, subtotal);
+      const total = Math.max(0, subtotal - discount) + deliveryFee;
+
+      return {
+        enriched,
+        subtotal,
+        discount,
+        deliveryFee,
+        total,
+        itemCostTotal,
+        deliveryCostTotal,
+        hasNonDeliverable,
+        freeGiftWrap,
+        appliedOffers,
+      };
+    }
+
+    function renderCart() {
+      const container = document.getElementById('cartItemsContainer');
+      const fulfillmentBox = document.getElementById('fulfillmentBox');
+      const checkoutForm = document.getElementById('checkoutForm');
+      const warningEl = document.getElementById('deliveryWarning');
+
+      if (!cart.length) {
+        container.innerHTML = `<div class="text-center py-12 text-stone-400 text-sm">Your order bag is empty. Add a frame to begin.</div>`;
+        fulfillmentBox.classList.add('hidden');
+        checkoutForm.classList.add('hidden');
+        return;
+      }
+
+      fulfillmentBox.classList.remove('hidden');
+      checkoutForm.classList.remove('hidden');
+
+      const calc = computeCartTotals();
+
+      container.innerHTML = calc.enriched.map((item, idx) => `
+        <div class="p-4 rounded-2xl border border-stone-200 bg-stone-50/70 space-y-3">
+          <div class="flex items-start justify-between gap-2">
+            <div>
+              <h5 class="font-bold text-sm text-stone-900">${item.category} — ${item.size}"</h5>
+              <p class="text-xs text-amber-800 font-semibold">${formatLKR(item.price)} each ${!item.deliverable ? '• Pickup Only' : ''}</p>
+            </div>
+            <button type="button" onclick="removeCartItem(${idx})" class="text-xs text-red-600 hover:underline">Remove</button>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2 text-xs">
+            <select onchange="updateCartField(${idx}, 'orientation', this.value)" class="px-2.5 py-1.5 rounded-lg border border-stone-300 bg-white">
+              <option value="Portrait" ${item.orientation === 'Portrait' ? 'selected' : ''}>Portrait (Vertical)</option>
+              <option value="Landscape" ${item.orientation === 'Landscape' ? 'selected' : ''}>Landscape (Horizontal)</option>
+            </select>
+            <input type="text" value="${item.note}" onchange="updateCartField(${idx}, 'note', this.value)" placeholder="Note (e.g. Borderless)" class="px-2.5 py-1.5 rounded-lg border border-stone-300 bg-white" />
+          </div>
+
+          <div class="flex items-center justify-between gap-3">
+            <label class="flex-1 cursor-pointer">
+              <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white border border-stone-300 text-xs font-medium text-stone-700 hover:bg-stone-100">
+                📷 ${item.photoName ? item.photoName : 'Upload Photo'}
+              </span>
+              <input type="file" accept="image/*" class="hidden" onchange="handlePhotoUpload(event, ${idx})" />
+            </label>
+            ${item.photoData ? `<img src="${item.photoData}" class="w-10 h-10 rounded-lg object-cover border" />` : ''}
+          </div>
+        </div>
+      `).join('');
+
+      // Fulfillment buttons
+      const delBtn = document.getElementById('modeDeliveryBtn');
+      const pickBtn = document.getElementById('modePickupBtn');
+      if (fulfillmentMode === 'delivery') {
+        delBtn.className = 'py-2.5 px-3 rounded-xl text-xs font-bold border-2 border-amber-700 bg-amber-50 text-amber-900';
+        pickBtn.className = 'py-2.5 px-3 rounded-xl text-xs font-bold border border-stone-300 bg-white text-stone-700';
+      } else {
+        pickBtn.className = 'py-2.5 px-3 rounded-xl text-xs font-bold border-2 border-amber-700 bg-amber-50 text-amber-900';
+        delBtn.className = 'py-2.5 px-3 rounded-xl text-xs font-bold border border-stone-300 bg-white text-stone-700';
+      }
+
+      if (calc.hasNonDeliverable && fulfillmentMode === 'delivery') {
+        warningEl.classList.remove('hidden');
+        warningEl.textContent = '⚠️ Large Glass Frames (10×12+) cannot be sent via courier due to breakage risk. Switch to Self Pickup or remove large glass items.';
+      } else {
+        warningEl.classList.add('hidden');
+      }
+
+      // Summary box
+      document.getElementById('cartSummaryBox').innerHTML = `
+        <div class="flex justify-between"><span>Subtotal</span><span>${formatLKR(calc.subtotal)}</span></div>
+        <div class="flex justify-between text-emerald-400"><span>Offers / Discounts</span><span>-${formatLKR(calc.discount)}</span></div>
+        <div class="flex justify-between"><span>Delivery Fee</span><span>${fulfillmentMode === 'pickup' ? 'Free (Pickup)' : formatLKR(calc.deliveryFee)}</span></div>
+        ${calc.freeGiftWrap ? `<div class="text-xs text-amber-300">🎁 Free Gift Wrap unlocked!</div>` : ''}
+        ${calc.appliedOffers.length ? `<div class="text-[11px] text-stone-300">Applied: ${calc.appliedOffers.join(', ')}</div>` : ''}
+        <div class="border-t border-white/15 pt-2 flex justify-between text-base font-extrabold text-amber-400">
+          <span>Total Payable</span><span>${formatLKR(calc.total)}</span>
+        </div>
+      `;
+    }
+
+    window.removeCartItem = (idx) => {
+      cart.splice(idx, 1);
+      updateCartBadge();
+      renderCart();
+    };
+
+    window.updateCartField = (idx, field, val) => {
+      if (cart[idx]) cart[idx][field] = val;
+    };
+
+    window.handlePhotoUpload = (e, idx) => {
+      const file = e.target.files?.[0];
+      if (!file || !cart[idx]) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        cart[idx].photoName = file.name;
+        cart[idx].photoData = String(reader.result || '');
+        renderCart();
+        showToast(`Photo "${file.name}" attached.`);
+      };
+      reader.readAsDataURL(file);
+    };
+
+    function openCart() {
+      document.getElementById('cartDrawerBackdrop').classList.remove('hidden');
+      document.getElementById('cartDrawerBackdrop').classList.add('flex');
+      renderCart();
+    }
+
+    function closeCart() {
+      document.getElementById('cartDrawerBackdrop').classList.add('hidden');
+      document.getElementById('cartDrawerBackdrop').classList.remove('flex');
+    }
+
+    document.getElementById('checkoutForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const calc = computeCartTotals();
+      if (calc.hasNonDeliverable && fulfillmentMode === 'delivery') {
+        showToast('Please switch to Self Pickup for large Glass Frames.', 'error');
+        return;
+      }
+
+      const now = new Date();
+      const month = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
+      const order = {
+        id: 'GFH-' + Math.floor(1000 + Math.random() * 9000),
+        month,
+        customerName: document.getElementById('custName').value.trim(),
+        phone: document.getElementById('custPhone').value.trim(),
+        city: document.getElementById('custCity').value.trim(),
+        address: document.getElementById('custAddress').value.trim(),
+        fulfillment: fulfillmentMode,
+        status: 'Pending',
+        items: calc.enriched,
+        subtotal: calc.subtotal,
+        discount: calc.discount,
+        deliveryFee: calc.deliveryFee,
+        total: calc.total,
+        itemCostTotal: calc.itemCostTotal,
+        deliveryCostTotal: calc.deliveryCostTotal,
+      };
+
+      state.orders.unshift(order);
+      saveState();
+
+      cart = [];
+      updateCartBadge();
+      e.target.reset();
+      closeCart();
+      showToast(`Order ${order.id} placed! Thank you.`);
+      if (adminUnlocked) renderAdmin();
+    });
+
+    // =========================================================================
+    // 5. ADMIN DASHBOARD, PROFIT ANALYTICS & LIVE EDITORS
+    // =========================================================================
+    function renderAdmin() {
+      if (!adminUnlocked) return;
+
+      const monthSelect = document.getElementById('monthFilterSelect');
+      const monthsSet = new Set([
+        ...state.orders.map((o) => o.month),
+        ...state.expenses.map((e) => e.month),
+      ]);
+      const months = Array.from(monthsSet).sort().reverse();
+      const currentVal = monthSelect.value || 'ALL';
+      monthSelect.innerHTML = `<option value="ALL">All Months</option>` + months.map((m) => `<option value="${m}">${m}</option>`).join('');
+      if (months.includes(currentVal)) monthSelect.value = currentVal;
+
+      const selectedMonth = monthSelect.value;
+      const ordersFiltered = selectedMonth === 'ALL' ? state.orders : state.orders.filter((o) => o.month === selectedMonth);
+      const expensesFiltered = selectedMonth === 'ALL' ? state.expenses : state.expenses.filter((e) => e.month === selectedMonth);
+
+      const revenue = ordersFiltered.reduce((s, o) => s + Number(o.total || 0), 0);
+      const frameAndDelivCost = ordersFiltered.reduce((s, o) => s + Number(o.itemCostTotal || 0) + Number(o.deliveryCostTotal || 0), 0);
+      const extraExpenses = expensesFiltered.reduce((s, e) => s + Number(e.amount || 0), 0);
+      const totalCost = frameAndDelivCost + extraExpenses;
+      const netProfit = revenue - totalCost;
+      const margin = revenue > 0 ? ((netProfit / revenue) * 100).toFixed(1) : '0.0';
+
+      document.getElementById('kpiRevenue').textContent = formatLKR(revenue);
+      document.getElementById('kpiCost').textContent = formatLKR(totalCost);
+      document.getElementById('kpiProfit').textContent = formatLKR(netProfit);
+      document.getElementById('kpiMargin').textContent = `Margin: ${margin}%`;
+      document.getElementById('kpiOrders').textContent = ordersFiltered.length;
+
+      // Expenses list
+      document.getElementById('expensesList').innerHTML = expensesFiltered.length
+        ? expensesFiltered.map((ex) => `
+            <div class="py-2 flex items-center justify-between gap-2">
+              <div>
+                <span class="font-medium text-stone-800">${ex.label}</span>
+                <span class="text-stone-400 ml-1">(${ex.month})</span>
+              </div>
+              <div class="flex items-center gap-2">
+                <span class="font-semibold text-stone-700">${formatLKR(ex.amount)}</span>
+                <button onclick="deleteExpense('${ex.id}')" class="text-red-500 hover:underline">✕</button>
+              </div>
+            </div>
+          `).join('')
+        : `<p class="text-stone-400 py-3">No extra expenses recorded.</p>`;
+
+      renderProfitChart(months.slice().reverse());
+      renderOrdersTable();
+      renderPricingTable();
+      renderAdminOffers();
+    }
+
+    function renderProfitChart(months) {
+      const ctx = document.getElementById('profitChartCanvas').getContext('2d');
+      const revData = months.map((m) => state.orders.filter((o) => o.month === m).reduce((s, o) => s + Number(o.total || 0), 0));
+      const profitData = months.map((m) => {
+        const r = state.orders.filter((o) => o.month === m).reduce((s, o) => s + Number(o.total || 0), 0);
+        const c = state.orders.filter((o) => o.month === m).reduce((s, o) => s + Number(o.itemCostTotal || 0) + Number(o.deliveryCostTotal || 0), 0);
+        const ex = state.expenses.filter((e) => e.month === m).reduce((s, e) => s + Number(e.amount || 0), 0);
+        return r - c - ex;
+      });
+
+      if (profitChart) profitChart.destroy();
+      profitChart = new Chart(ctx, {
+        type: 'bar',
+        data: {
+          labels: months,
+          datasets: [
+            { label: 'Revenue (Rs.)', data: revData, backgroundColor: '#d97706', borderRadius: 8 },
+            { label: 'Net Profit (Rs.)', data: profitData, backgroundColor: '#059669', borderRadius: 8 },
+          ],
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { position: 'bottom' } },
+        },
+      });
+    }
+
+    function renderOrdersTable() {
+      const tbody = document.getElementById('ordersTableBody');
+      const statuses = ['Pending', 'Printing', 'Framing', 'Dispatched', 'Completed'];
+      tbody.innerHTML = state.orders.map((o) => {
+        const orderProfit = Number(o.total || 0) - Number(o.itemCostTotal || 0) - Number(o.deliveryCostTotal || 0);
+        const photosHtml = (o.items || []).map((it) => `
+          <div class="text-xs">
+            ${it.qty}× ${it.category} ${it.size}" (${it.orientation})
+            ${it.photoData ? `<button onclick="openPhotoModal('${it.photoName}', '${it.photoData}')" class="text-amber-700 underline ml-1">View Photo</button>` : ''}
+          </div>
+        `).join('');
+
+        return `
+          <tr>
+            <td class="py-3 px-4 font-bold text-stone-900">${o.id}<div class="text-[11px] font-normal text-stone-400">${o.month}</div></td>
+            <td class="py-3 px-4">
+              <div class="font-semibold text-stone-800">${o.customerName}</div>
+              <div class="text-xs text-stone-500">${o.phone} • ${o.city}</div>
+            </td>
+            <td class="py-3 px-4 space-y-1">${photosHtml}</td>
+            <td class="py-3 px-4 text-xs capitalize">${o.fulfillment}</td>
+            <td class="py-3 px-4">
+              <div class="font-bold text-stone-900">${formatLKR(o.total)}</div>
+              <div class="text-[11px] text-emerald-700">Profit: ${formatLKR(orderProfit)}</div>
+            </td>
+            <td class="py-3 px-4">
+              <select onchange="updateOrderStatus('${o.id}', this.value)" class="px-2.5 py-1.5 rounded-lg border border-stone-300 text-xs font-semibold bg-white">
+                ${statuses.map((st) => `<option value="${st}" ${o.status === st ? 'selected' : ''}>${st}</option>`).join('')}
+              </select>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    window.updateOrderStatus = (orderId, status) => {
+      const ord = state.orders.find((o) => o.id === orderId);
+      if (ord) {
+        ord.status = status;
+        saveState();
+        showToast(`Order ${orderId} → ${status}`);
+      }
+    };
+
+    function renderPricingTable() {
+      const tbody = document.getElementById('pricingTableBody');
+      tbody.innerHTML = state.products.map((p, i) => {
+        const margin = p.price > 0 ? Math.round(((p.price - p.cost) / p.price) * 100) : 0;
+        return `
+          <tr>
+            <td class="py-2.5 px-4 font-semibold text-stone-800">${p.category}</td>
+            <td class="py-2.5 px-4">${p.size}"</td>
+            <td class="py-2.5 px-4"><input type="number" value="${p.cost}" onchange="updateProduct(${i}, 'cost', Number(this.value))" class="w-24 px-2 py-1 rounded border border-stone-300 text-xs" /></td>
+            <td class="py-2.5 px-4"><input type="number" value="${p.price}" onchange="updateProduct(${i}, 'price', Number(this.value))" class="w-24 px-2 py-1 rounded border border-stone-300 text-xs font-bold text-amber-800" /></td>
+            <td class="py-2.5 px-4"><input type="number" value="${p.delivery}" onchange="updateProduct(${i}, 'delivery', Number(this.value))" class="w-24 px-2 py-1 rounded border border-stone-300 text-xs" /></td>
+            <td class="py-2.5 px-4"><input type="checkbox" ${p.deliverable ? 'checked' : ''} onchange="updateProduct(${i}, 'deliverable', this.checked)" class="w-4 h-4 accent-amber-700" /></td>
+            <td class="py-2.5 px-4 text-xs font-semibold text-emerald-700">${margin}%</td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    window.updateProduct = (index, field, value) => {
+      if (!state.products[index]) return;
+      state.products[index][field] = value;
+      saveState();
+      renderCatalog();
+      renderPricingTable();
+      showToast('Price updated live.');
+    };
+
+    function renderAdminOffers() {
+      const container = document.getElementById('adminOffersList');
+      container.innerHTML = state.offers.map((o, i) => `
+        <div class="bg-white p-4 rounded-2xl border border-stone-200 flex items-center justify-between gap-3">
+          <div>
+            <h4 class="font-bold text-sm text-stone-900">${o.title}</h4>
+            <p class="text-xs text-stone-500">${o.desc}</p>
+          </div>
+          <button onclick="toggleOffer(${i})" class="px-3 py-1.5 rounded-xl text-xs font-bold ${o.active ? 'bg-emerald-100 text-emerald-800' : 'bg-stone-100 text-stone-500'}">
+            ${o.active ? 'Active' : 'Paused'}
+          </button>
+        </div>
+      `).join('');
+    }
+
+    window.toggleOffer = (i) => {
+      state.offers[i].active = !state.offers[i].active;
+      saveState();
+      renderOffersBanner();
+      renderAdminOffers();
+    };
+
+    window.deleteExpense = (id) => {
+      state.expenses = state.expenses.filter((e) => e.id !== id);
+      saveState();
+      renderAdmin();
+    };
+
+    window.openPhotoModal = (name, data) => {
+      document.getElementById('photoModalTitle').textContent = name || 'Uploaded Photo';
+      document.getElementById('photoModalImg').src = data;
+      document.getElementById('photoModal').classList.remove('hidden');
+      document.getElementById('photoModal').classList.add('flex');
+    };
+
+    // =========================================================================
+    // 6. EVENT LISTENERS & INITIALIZATION
+    // =========================================================================
+    document.getElementById('langToggleBtn').addEventListener('click', () => {
+      isSinhala = !isSinhala;
+      applyLanguage();
+      renderOffersBanner();
+    });
+
+    document.getElementById('navStoreBtn').addEventListener('click', () => {
+      document.getElementById('storefrontView').classList.remove('hidden');
+      document.getElementById('adminView').classList.add('hidden');
+      document.getElementById('navStoreBtn').className = 'px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold bg-amber-700 text-white shadow-sm transition';
+      document.getElementById('navAdminBtn').className = 'px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold text-stone-600 hover:text-stone-900 transition flex items-center gap-1.5';
+    });
+
+    document.getElementById('navAdminBtn').addEventListener('click', () => {
+      document.getElementById('storefrontView').classList.add('hidden');
+      document.getElementById('adminView').classList.remove('hidden');
+      document.getElementById('navAdminBtn').className = 'px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold bg-stone-900 text-white shadow-sm transition flex items-center gap-1.5';
+      document.getElementById('navStoreBtn').className = 'px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold text-stone-600 hover:text-stone-900 transition';
+      if (adminUnlocked) renderAdmin();
+    });
+
+    document.getElementById('pinForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const val = document.getElementById('pinInput').value.trim();
+      if (val === ADMIN_PIN) {
+        adminUnlocked = true;
+        document.getElementById('pinError').classList.add('hidden');
+        document.getElementById('adminPinGate').classList.add('hidden');
+        document.getElementById('adminPanel').classList.remove('hidden');
+        renderAdmin();
+        showToast('Admin dashboard unlocked.');
+      } else {
+        document.getElementById('pinError').classList.remove('hidden');
+      }
+    });
+
+    document.getElementById('lockAdminBtn').addEventListener('click', () => {
+      adminUnlocked = false;
+      document.getElementById('pinInput').value = '';
+      document.getElementById('adminPanel').classList.add('hidden');
+      document.getElementById('adminPinGate').classList.remove('hidden');
+    });
+
+    document.querySelectorAll('.cat-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        selectedCategory = btn.getAttribute('data-cat');
+        document.querySelectorAll('.cat-btn').forEach((b) => {
+          b.className = b === btn
+            ? 'cat-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-stone-900 text-white transition'
+            : 'cat-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-stone-100 text-stone-700 hover:bg-stone-200 transition';
+        });
+        renderCatalog();
+      });
+    });
+
+    document.getElementById('searchInput').addEventListener('input', (e) => {
+      searchQuery = e.target.value;
+      renderCatalog();
+    });
+
+    document.getElementById('openCartBtn').addEventListener('click', openCart);
+    document.getElementById('heroCartBtn').addEventListener('click', openCart);
+    document.getElementById('closeCartBtn').addEventListener('click', closeCart);
+    document.getElementById('closePhotoModal').addEventListener('click', () => {
+      document.getElementById('photoModal').classList.add('hidden');
+      document.getElementById('photoModal').classList.remove('flex');
+    });
+
+    document.getElementById('modeDeliveryBtn').addEventListener('click', () => {
+      fulfillmentMode = 'delivery';
+      renderCart();
+    });
+    document.getElementById('modePickupBtn').addEventListener('click', () => {
+      fulfillmentMode = 'pickup';
+      renderCart();
+    });
+
+    document.querySelectorAll('.admin-tab').forEach((tab) => {
+      tab.addEventListener('click', () => {
+        const target = tab.getAttribute('data-admin-tab');
+        document.querySelectorAll('.admin-tab').forEach((t) => {
+          t.className = t === tab
+            ? 'admin-tab px-4 py-2 rounded-xl text-sm font-semibold bg-stone-900 text-white'
+            : 'admin-tab px-4 py-2 rounded-xl text-sm font-semibold bg-stone-100 text-stone-700 hover:bg-stone-200';
+        });
+        document.getElementById('tabOrders').classList.toggle('hidden', target !== 'orders');
+        document.getElementById('tabPricing').classList.toggle('hidden', target !== 'pricing');
+        document.getElementById('tabOffers').classList.toggle('hidden', target !== 'offers');
+      });
+    });
+
+    document.getElementById('expenseForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      state.expenses.unshift({
+        id: 'exp-' + Date.now(),
+        month: document.getElementById('expMonth').value,
+        label: document.getElementById('expLabel').value.trim(),
+        amount: Number(document.getElementById('expAmount').value),
+      });
+      saveState();
+      e.target.reset();
+      renderAdmin();
+      showToast('Monthly expense added.');
+    });
+
+    document.getElementById('addOfferForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      state.offers.push({
+        id: 'offer-' + Date.now(),
+        title: document.getElementById('offerTitle').value.trim(),
+        desc: document.getElementById('offerDesc').value.trim(),
+        type: document.getElementById('offerType').value,
+        value: Number(document.getElementById('offerValue').value),
+        active: true,
+      });
+      saveState();
+      e.target.reset();
+      renderOffersBanner();
+      renderAdminOffers();
+      showToast('New offer added.');
+    });
+
+    document.getElementById('monthFilterSelect').addEventListener('change', renderAdmin);
+
+    document.getElementById('exportJsonBtn').addEventListener('click', () => {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `gift-frame-hub-backup-${new Date().toISOString().slice(0, 10)}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('JSON backup exported.');
+    });
+
+    document.getElementById('resetDemoBtn').addEventListener('click', () => {
+      localStorage.removeItem(STORAGE_KEY);
+      state = loadState();
+      renderOffersBanner();
+      renderCatalog();
+      renderAdmin();
+      showToast('Data reset to default pricing & seed orders.');
+    });
+
+    // Default expense month to current month
+    const now = new Date();
+    document.getElementById('expMonth').value = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
+
+    // Boot
+    applyLanguage();
+    renderOffersBanner();
+    renderCatalog();
+    updateCartBadge();
+  </script>
+</body>
+</html>

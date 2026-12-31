@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://samithkalum.github.io/frame-hub/sitemap.xml
